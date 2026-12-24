@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>车机浏览器测试</title>
+<style>
+body {
+  margin: 0;
+  padding: 25px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 { color: #55d6a3; }
+.card {
+  background: #243247;
+  padding: 22px;
+  margin: 20px 0;
+  border-radius: 14px;
+}
+button, a {
+  display: inline-block;
+  padding: 14px 22px;
+  margin: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #35b98b;
+  color: white;
+  font-size: 17px;
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+<h1>车机浏览器测试</h1>
+<p>欢迎来到我的测试网页</p>
+
+<div class="card">
+  <h2>基础功能测试</h2>
+  <p>网页加载：成功</p>
+  <p id="time">正在读取时间...</p>
+  <button onclick="showMessage()">点击测试</button>
+  <p id="result">等待点击</p>
+</div>
+
+<div class="card">
+  <h2>HTTPS 网站测试</h2>
+  <a href="https://www.baidu.com">打开百度</a>
+  <a href="https://github.com">打开 GitHub</a>
+</div>
+
+<div class="card">
+  <h2>滚动测试</h2>
+  <p>如果你能看到这里，说明页面可以正常滚动。</p>
+</div>
+
+<script>
+function showMessage() {
+  document.getElementById("result").innerText =
+    "JavaScript 运行正常！";
+}
+function updateTime() {
+  document.getElementById("time").innerText =
+    "当前时间：" + new Date().toLocaleString();
+}
+updateTime();
+setInterval(updateTime, 1000);
+</script>
+</body>
+</html>
