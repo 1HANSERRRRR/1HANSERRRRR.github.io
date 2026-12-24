@@ -512,6 +512,7 @@ async function runAllTests() {
       showTest("H.264解码配置","检测失败："+e.message,false);
     }
   }
+  await carplayCheck();
 }
 
 // WebSocket真实连接测试
@@ -590,18 +591,99 @@ async function fullScreen() {
   }
 }
 
-// CarPlay相关浏览器能力
-function carplayCheck() {
-  const results = [
-    "JavaScript：" + (typeof window !== "undefined" ? "支持" : "不支持"),
-    "HTTPS：" + (location.protocol === "https:" ? "当前网页为HTTPS" : "当前不是HTTPS"),
-    "WebSocket：" + (typeof WebSocket !== "undefined" ? "支持API" : "不支持API"),
-    "WebRTC：" + (typeof RTCPeerConnection !== "undefined" ? "支持API" : "不支持API"),
-    "触摸：" + (navigator.maxTouchPoints || 0) + "个最大触点"
+
+// 铂智7车机综合环境检测 V2.0
+async function carplayCheck() {
+  const results = [];
+
+  function check(name, value) {
+    results.push(name + "：" + value);
+  }
+
+  check("浏览器UA", navigator.userAgent);
+  check("系统平台", navigator.platform || "未知");
+  check("安全上下文", isSecureContext ? "支持" : "不支持");
+  check("HTTPS", location.protocol === "https:" ? "支持" : "不支持");
+
+  check("JavaScript", "正常");
+  check("WebSocket", typeof WebSocket !== "undefined" ? "支持" : "不支持");
+  check("WebRTC", typeof RTCPeerConnection !== "undefined" ? "支持" : "不支持");
+  check("WebCodecs", typeof VideoDecoder !== "undefined" ? "支持" : "不支持");
+  check("Web Audio", typeof AudioContext !== "undefined" ? "支持" : "不支持");
+  check("触控", navigator.maxTouchPoints + "个最大触点");
+  check("全屏", document.fullscreenEnabled ? "支持" : "受限");
+  check("网络", navigator.onLine ? "在线" : "离线");
+
+  check("MediaSource", typeof MediaSource !== "undefined" ? "支持" : "不支持");
+  check("DRM接口", navigator.requestMediaKeySystemAccess ? "API存在" : "API不存在");
+  check("文件选择", typeof document.createElement("input").files !== "undefined" ? "支持" : "不支持");
+  check("下载接口", typeof URL.createObjectURL === "function" ? "支持" : "不支持");
+  check("本地存储", typeof localStorage !== "undefined" ? "支持" : "不支持");
+  check("IndexedDB", typeof indexedDB !== "undefined" ? "支持" : "不支持");
+  check("Service Worker", "serviceWorker" in navigator ? "支持" : "不支持");
+
+  // 常见原生桥接对象，只检查是否存在，不调用
+  const bridges = [
+    "Android",
+    "AndroidBridge",
+    "android",
+    "WebViewJavascriptBridge",
+    "jsBridge"
   ];
 
-  $("carplayResult").textContent = results.join(" | ");
+  const found = bridges.filter(name => {
+    try {
+      return typeof window[name] !== "undefined";
+    } catch {
+      return false;
+    }
+  });
+
+  check("原生桥接候选", found.length ? found.join(", ") : "未发现");
+
+  check(
+    "Chrome WebView接口",
+    window.chrome && window.chrome.webview ? "发现" : "未发现"
+  );
+
+  check(
+    "iOS消息桥接",
+    window.webkit && window.webkit.messageHandlers ? "发现" : "未发现"
+  );
+
+  // 音视频格式检测
+  if (window.MediaSource) {
+    check(
+      "H264 MP4",
+      MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')
+        ? "支持"
+        : "不支持"
+    );
+
+    check(
+      "AAC音频",
+      MediaSource.isTypeSupported('audio/mp4; codecs="mp4a.40.2"')
+        ? "支持"
+        : "不支持"
+    );
+  }
+
+  // WebSocket真实连接
+  check("WebSocket外网测试", await testWebSocket());
+
+  const report = results.join("\n");
+
+  $("carplayResult").textContent = report;
+
+  results.forEach(item => showTest(
+    item.split("：")[0],
+    item.split("：").slice(1).join("："),
+    !item.includes("不支持") && !item.includes("未发现")
+  ));
+
+  console.log("铂智7完整检测报告：\n" + report);
 }
+
 
 $("sites").addEventListener("click",function(e) {
   const link = e.target.closest("a");
