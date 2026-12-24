@@ -235,7 +235,23 @@ footer {
   铂智7车机浏览器中心<br>
   GitHub Pages · HTTPS
 </footer>
+<!-- V3.0 实际功能测试 -->
+<div class="card">
+  <h2 class="section-title">V3.0 实际功能测试</h2>
 
+  <button onclick="testFilePicker()">测试系统文件选择</button>
+
+  <button onclick="testDownload()">测试文件下载</button>
+
+  <input
+    id="realFileInput"
+    type="file"
+    style="display:none"
+    onchange="fileSelected(this)"
+  >
+
+  <div id="realTestResult"></div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -689,7 +705,46 @@ $("sites").addEventListener("click",function(e) {
   const link = e.target.closest("a");
   if (link) saveHistory(link.href);
 });
+function showRealResult(msg) {
+  const box = document.getElementById("realTestResult");
+  const p = document.createElement("p");
+  p.className = "result";
+  p.textContent = msg;
+  box.appendChild(p);
+}
 
+function testFilePicker() {
+  const input = document.getElementById("realFileInput");
+  input.value = "";
+  input.click();
+  showRealResult("已请求打开文件选择器");
+}
+
+function fileSelected(input) {
+  if (input.files.length) {
+    const f = input.files[0];
+    showRealResult("选择成功：" + f.name + "，大小：" + f.size + " bytes");
+  }
+}
+
+function testDownload() {
+  const blob = new Blob(
+    ["Car Browser V3.0 Test"],
+    {type: "text/plain"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "car-test.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  showRealResult("已发起下载请求，请检查车机提示");
+
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
 </script>
 </body>
 </html>
