@@ -252,6 +252,19 @@ footer {
 
   <div id="realTestResult"></div>
 </div>
+
+<!-- V4.0 一键综合检测 -->
+<div class="card">
+  <h2 class="section-title">V4.0 一键综合检测</h2>
+  <p class="muted">自动检测浏览器公开能力；文件选择和下载需按提示进行实机确认。</p>
+  <button onclick="runV4Audit()">开始一键综合检测</button>
+  <button class="secondary" onclick="v4FilePicker()">人工验证：文件选择</button>
+  <button class="secondary" onclick="v4Download()">人工验证：文件下载</button>
+  <input id="v4FileInput" type="file" style="display:none" onchange="v4FileSelected(this)">
+  <div id="v4Summary" class="result">等待检测</div>
+  <div id="v4Results"></div>
+  <button class="secondary" onclick="copyV4Report()">复制检测报告</button>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -745,6 +758,108 @@ function testDownload() {
 
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+
+// V4.0综合检测：只检查网页公开接口，不调用隐藏/未授权系统接口
+const v4Report = [];
+function v4Add(name, status, detail) {
+  const line = name + "｜" + status + (detail ? "｜" + detail : "");
+  v4Report.push(line);
+  const el = document.createElement("div");
+  el.className = "result";
+  el.textContent = line;
+  el.style.borderLeft = status === "通过" ? "4px solid #35b98b" : status === "失败" ? "4px solid #e87979" : "4px solid #d6a84f";
+  $("v4Results").appendChild(el);
+}
+async function runV4Audit() {
+  v4Report.length = 0;
+  $("v4Results").innerHTML = "";
+  $("v4Summary").textContent = "正在检测…";
+  const ua = navigator.userAgent || "未知";
+  v4Add("浏览器UA", "已读取", ua);
+  v4Add("平台信息", "已读取", (navigator.platform || "未知") + "；触点数 " + (navigator.maxTouchPoints || 0));
+  v4Add("安全上下文/HTTPS", isSecureContext && location.protocol === "https:" ? "通过" : "受限", location.protocol);
+  const apis = [
+    ["WebSocket", typeof WebSocket !== "undefined"],
+    ["WebRTC", typeof RTCPeerConnection !== "undefined"],
+    ["WebCodecs VideoDecoder", typeof VideoDecoder !== "undefined"],
+    ["Web Audio", typeof AudioContext !== "undefined" || typeof webkitAudioContext !== "undefined"],
+    ["MediaSource", typeof MediaSource !== "undefined"],
+    ["DRM/EME API", !!(navigator.requestMediaKeySystemAccess)],
+    ["IndexedDB", typeof indexedDB !== "undefined"],
+    ["LocalStorage API", typeof localStorage !== "undefined"],
+    ["Service Worker API", "serviceWorker" in navigator],
+    ["全屏API", !!(document.fullscreenEnabled)]
+  ];
+  apis.forEach(([n, ok]) => v4Add(n, ok ? "通过" : "不支持/受限", "仅代表接口可用性"));
+  try {
+    const key = "__car_v4_test__";
+    localStorage.setItem(key, "ok");
+    const ok = localStorage.getItem(key) === "ok";
+    localStorage.removeItem(key);
+    v4Add("LocalStorage读写", ok ? "通过" : "失败", "临时测试数据已清除");
+  } catch(e) { v4Add("LocalStorage读写", "失败", e.message); }
+  try {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("car_v4_probe", 1);
+      req.onupgradeneeded = () => {};
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("打开失败"));
+      req.onblocked = () => reject(new Error("被阻止"));
+    });
+    db.close();
+    indexedDB.deleteDatabase("car_v4_probe");
+    v4Add("IndexedDB实际打开", "通过", "临时数据库已关闭并请求删除");
+  } catch(e) { v4Add("IndexedDB实际打开", "失败", e.message); }
+  const video = document.createElement("video");
+  const audio = document.createElement("audio");
+  const media = [
+    ["H.264 MP4", video.canPlayType('video/mp4; codecs="avc1.42E01E"')],
+    ["H.265/HEVC MP4", video.canPlayType('video/mp4; codecs=" hev1.1.6.L93.B0"')],
+    ["AAC", audio.canPlayType('audio/mp4; codecs="mp4a.40.2"')],
+    ["MP3", audio.canPlayType("audio/mpeg")]
+  ];
+  media.forEach(([n, v]) => v4Add(n, v ? "浏览器报告支持" : "未报告支持", "不等于实际播放/硬件解码验证"));
+  try {
+    const wsResult = await testWebSocket();
+    v4Add("WebSocket外网回传", wsResult.includes("正常") ? "通过" : "失败/受限", wsResult);
+  } catch(e) { v4Add("WebSocket外网回传", "失败", e.message); }
+  v4Add("原生桥接", "未确认", "网页无法枚举或证明系统隐藏接口/安装权限");
+  v4Add("APK安装/白名单", "无法由网页判断", "需官方开发者资料或系统管理界面确认");
+  v4Add("CarPlay/MFi", "无法由网页判断", "需硬件、协议及认证验证");
+  $("v4Summary").textContent = "自动检测完成：" + v4Report.length + " 项。黄色/无法判断项目需要单独实测。";
+}
+function v4FilePicker() {
+  $("v4FileInput").value = "";
+  $("v4FileInput").click();
+  v4Add("文件选择器", "已发起请求", "观察是否出现车机文件选择界面");
+}
+function v4FileSelected(input) {
+  if (input.files && input.files.length) {
+    const f = input.files[0];
+    v4Add("文件选择实测", "通过", f.name + "；" + f.size + " bytes");
+  } else {
+    v4Add("文件选择实测", "未选择", "用户取消或宿主未返回文件");
+  }
+}
+function v4Download() {
+  try {
+    const blob = new Blob(["铂智7车机 V4.0 下载测试\n"], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "car-v4-test.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    v4Add("文件下载", "已发起请求", "请检查下载提示及文件管理器；此处不能确认已保存");
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch(e) { v4Add("文件下载", "失败", e.message); }
+}
+function copyV4Report() {
+  const text = "铂智7 V4.0检测报告\n" + v4Report.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => { $("v4Summary").textContent = "报告已复制"; }).catch(() => { window.prompt("请复制检测报告", text); });
+  } else { window.prompt("请复制检测报告", text); }
+}
+
 </script>
 </body>
 </html>
