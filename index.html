@@ -1,72 +1,613 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>车机浏览器测试</title>
+<meta name="theme-color" content="#101827">
+<title>铂智7车机浏览器中心</title>
+
 <style>
+:root {
+  --bg:#101827;
+  --card:#243247;
+  --card2:#1c2a3e;
+  --green:#35b98b;
+  --text:#ffffff;
+  --muted:#aab8ca;
+}
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  padding: 25px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Microsoft YaHei",sans-serif;
 }
-h1 { color: #55d6a3; }
+header {
+  text-align:center;
+  padding:15px 0 20px;
+}
+h1 {
+  color:#55d6a3;
+  font-size:30px;
+  margin:8px;
+}
+h2 {font-size:22px;margin-top:0}
+p {line-height:1.6}
+.muted {color:var(--muted)}
+#clock {font-size:21px;margin:10px}
 .card {
-  background: #243247;
-  padding: 22px;
-  margin: 20px 0;
-  border-radius: 14px;
+  background:var(--card);
+  padding:24px;
+  margin:16px 0;
+  border-radius:15px;
 }
-button, a {
-  display: inline-block;
-  padding: 14px 22px;
-  margin: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: #35b98b;
-  color: white;
-  font-size: 17px;
-  text-decoration: none;
+input {
+  width:100%;
+  padding:17px;
+  border-radius:10px;
+  border:1px solid #52647b;
+  background:#152238;
+  color:white;
+  font-size:18px;
+  margin:8px 0;
+}
+button,.btn {
+  display:inline-block;
+  padding:16px 22px;
+  margin:7px;
+  border:0;
+  border-radius:10px;
+  background:var(--green);
+  color:white;
+  font-size:17px;
+  text-decoration:none;
+  cursor:pointer;
+  min-width:110px;
+}
+button:active,.btn:active {opacity:.7}
+.secondary {background:#435775}
+.danger {background:#a64c55}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.grid button,.grid a {
+  margin:0;
+  text-align:center;
+  min-height:65px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.result {
+  background:#152238;
+  padding:14px;
+  border-radius:9px;
+  margin:8px 0;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.ok {color:#55d6a3}
+.fail {color:#ff8585}
+.row {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.section-title {
+  border-bottom:1px solid #40516a;
+  padding-bottom:12px;
+}
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:30px 0;
+}
+@media(max-width:650px) {
+  body {padding:12px}
+  h1 {font-size:25px}
+  .card {padding:17px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  button,.btn {font-size:16px;padding:15px 12px}
 }
 </style>
 </head>
+
 <body>
-<h1>车机浏览器测试</h1>
-<p>欢迎来到我的测试网页</p>
 
+<header>
+  <h1>铂智7车机浏览器中心</h1>
+  <p class="muted">一站式车机网页门户</p>
+  <div id="clock">正在读取时间...</div>
+</header>
+
+<!-- 搜索及网址导航 -->
 <div class="card">
-  <h2>基础功能测试</h2>
-  <p>网页加载：成功</p>
-  <p id="time">正在读取时间...</p>
-  <button onclick="showMessage()">点击测试</button>
-  <p id="result">等待点击</p>
+  <h2>网页搜索</h2>
+  <form id="searchForm">
+    <input id="searchInput" placeholder="输入网址或搜索内容..." autocomplete="off">
+    <div class="row">
+      <button type="submit">打开 / 搜索</button>
+      <button type="button" class="secondary" onclick="searchWith('baidu')">百度</button>
+      <button type="button" class="secondary" onclick="searchWith('bing')">必应</button>
+    </div>
+  </form>
+  <p class="muted">支持输入网址或关键词，使用HTTPS网页地址访问。</p>
 </div>
 
+<!-- 常用网站 -->
 <div class="card">
-  <h2>HTTPS 网站测试</h2>
-  <a href="https://www.baidu.com">打开百度</a>
-  <a href="https://github.com">打开 GitHub</a>
+  <h2 class="section-title">常用网站</h2>
+  <div class="grid" id="sites">
+    <a class="btn" href="https://www.baidu.com">百度</a>
+    <a class="btn" href="https://www.bing.com">必应</a>
+    <a class="btn" href="https://www.apple.com">Apple</a>
+    <a class="btn" href="https://github.com">GitHub</a>
+    <a class="btn" href="https://www.bilibili.com">哔哩哔哩</a>
+    <a class="btn" href="https://www.zhihu.com">知乎</a>
+    <a class="btn" href="https://www.qq.com">腾讯网</a>
+    <a class="btn" href="https://www.sina.com.cn">新浪</a>
+  </div>
 </div>
 
+<!-- 收藏夹 -->
 <div class="card">
-  <h2>滚动测试</h2>
-  <p>如果你能看到这里，说明页面可以正常滚动。</p>
+  <h2 class="section-title">我的收藏</h2>
+  <input id="favName" placeholder="收藏名称">
+  <input id="favUrl" placeholder="网址，例如 https://example.com">
+  <button onclick="addFavorite()">添加收藏</button>
+  <div id="favoriteList"></div>
 </div>
+
+<!-- 基础功能 -->
+<div class="card">
+  <h2 class="section-title">基础功能测试</h2>
+  <div class="result">
+    网页加载：<span class="ok">成功</span>
+  </div>
+  <div class="result" id="jsResult">
+    JavaScript：正在检测
+  </div>
+  <div class="result" id="timeResult">
+    当前时间：正在读取
+  </div>
+  <button onclick="basicTest()">重新检测</button>
+</div>
+
+<!-- 性能检测 -->
+<div class="card">
+  <h2 class="section-title">车机性能检测</h2>
+  <p class="muted">检测当前车机浏览器提供的网页技术能力。</p>
+
+  <div id="testResults">
+    <div class="result">等待检测...</div>
+  </div>
+
+  <button onclick="runAllTests()">开始全部检测</button>
+  <button class="secondary" onclick="clearTests()">清空结果</button>
+</div>
+
+<!-- 全屏与触摸 -->
+<div class="card">
+  <h2 class="section-title">显示与触控测试</h2>
+  <p id="screenInfo" class="result">屏幕信息等待检测</p>
+  <button onclick="fullScreen()">进入全屏</button>
+  <button class="secondary" onclick="screenTest()">检测屏幕</button>
+  <button onclick="touchTest()">触摸测试</button>
+  <div id="touchResult" class="result">等待触摸</div>
+  <p class="muted">全屏功能取决于车机浏览器是否开放相关权限。</p>
+</div>
+
+<!-- CarPlay -->
+<div class="card">
+  <h2 class="section-title">CarPlay 研究专区</h2>
+  <p>探索铂智7车机浏览器与CarPlay相关技术的兼容情况。</p>
+  <div class="result">
+    当前状态：网页端兼容性检测入口已准备。
+  </div>
+  <a class="btn" href="https://openxplay.org/check">
+    CarPlay兼容性检测
+  </a>
+  <a class="btn secondary" href="https://openxplay.org/">
+    OpenXPlay官网
+  </a>
+  <button onclick="carplayCheck()">检查浏览器能力</button>
+  <div id="carplayResult" class="result">等待检测</div>
+  <p class="muted">
+    注意：浏览器支持相关API不代表车机已经支持CarPlay。
+    实际连接还需要验证协议、认证和硬件条件。
+  </p>
+</div>
+
+<!-- 访问记录 -->
+<div class="card">
+  <h2 class="section-title">最近访问</h2>
+  <div id="historyList">暂无访问记录</div>
+  <button class="danger" onclick="clearHistory()">清空记录</button>
+</div>
+
+<footer>
+  铂智7车机浏览器中心<br>
+  GitHub Pages · HTTPS
+</footer>
 
 <script>
-function showMessage() {
-  document.getElementById("result").innerText =
-    "JavaScript 运行正常！";
+const $ = id => document.getElementById(id);
+
+function updateClock() {
+  $("clock").textContent =
+    new Date().toLocaleString("zh-CN", {
+      hour12:false
+    });
+  $("timeResult").textContent =
+    "当前时间：" + new Date().toLocaleString("zh-CN");
 }
-function updateTime() {
-  document.getElementById("time").innerText =
-    "当前时间：" + new Date().toLocaleString();
+updateClock();
+setInterval(updateClock,1000);
+
+function basicTest() {
+  $("jsResult").innerHTML =
+    '<span class="ok">JavaScript运行正常</span>';
 }
-updateTime();
-setInterval(updateTime, 1000);
+basicTest();
+
+// 网址规范化
+function normalizeUrl(value) {
+  value = value.trim();
+  if (!value) return null;
+
+  if (!/^https?:\/\//i.test(value)) {
+    if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value)) {
+      value = "https://" + value;
+    } else {
+      return null;
+    }
+  }
+
+  try {
+    const url = new URL(value);
+    if (!["http:","https:"].includes(url.protocol)) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+// 统一网址访问
+function openSite(url) {
+  const safeUrl = normalizeUrl(url);
+  if (!safeUrl) {
+    alert("网址格式不正确");
+    return;
+  }
+  saveHistory(safeUrl);
+  window.location.href = safeUrl;
+}
+
+$("searchForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+  const value = $("searchInput").value.trim();
+  if (!value) return;
+
+  const url = normalizeUrl(value);
+  if (url) {
+    openSite(url);
+  } else {
+    searchWith("bing");
+  }
+});
+
+function searchWith(engine) {
+  const value = $("searchInput").value.trim();
+  if (!value) {
+    alert("请先输入搜索内容");
+    return;
+  }
+
+  const base = engine === "baidu"
+    ? "https://www.baidu.com/s?wd="
+    : "https://www.bing.com/search?q=";
+
+  openSite(base + encodeURIComponent(value));
+}
+
+// 收藏夹
+function getFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem("favorites") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function addFavorite() {
+  const name = $("favName").value.trim();
+  const url = normalizeUrl($("favUrl").value);
+
+  if (!name || !url) {
+    alert("请填写正确的名称和网址");
+    return;
+  }
+
+  const list = getFavorites();
+  list.push({name,url});
+  localStorage.setItem("favorites",JSON.stringify(list));
+
+  $("favName").value = "";
+  $("favUrl").value = "";
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const list = getFavorites();
+  $("favoriteList").innerHTML = "";
+
+  list.forEach((item,index) => {
+    const div = document.createElement("div");
+    div.className = "result";
+
+    const name = document.createElement("strong");
+    name.textContent = item.name + " ";
+
+    const open = document.createElement("button");
+    open.textContent = "打开";
+    open.onclick = () => openSite(item.url);
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "删除";
+    remove.onclick = () => {
+      const updated = getFavorites();
+      updated.splice(index,1);
+      localStorage.setItem("favorites",JSON.stringify(updated));
+      renderFavorites();
+    };
+
+    div.append(name,open,remove);
+    $("favoriteList").appendChild(div);
+  });
+
+  if (!list.length) {
+    $("favoriteList").textContent = "暂无收藏";
+  }
+}
+renderFavorites();
+
+// 访问历史
+function saveHistory(url) {
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem("history") || "[]");
+  } catch {}
+  list.unshift({
+    url,
+    time:new Date().toLocaleString("zh-CN")
+  });
+  list = list.slice(0,20);
+  localStorage.setItem("history",JSON.stringify(list));
+}
+
+function renderHistory() {
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem("history") || "[]");
+  } catch {}
+
+  $("historyList").innerHTML = "";
+
+  list.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "result";
+
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.textContent = item.url;
+    link.style.color = "#55d6a3";
+
+    const time = document.createElement("p");
+    time.textContent = item.time;
+
+    div.append(link,time);
+    $("historyList").appendChild(div);
+  });
+
+  if (!list.length) $("historyList").textContent = "暂无访问记录";
+}
+function clearHistory() {
+  localStorage.removeItem("history");
+  renderHistory();
+}
+renderHistory();
+
+// 检测结果
+function showTest(name,result,success) {
+  const div = document.createElement("div");
+  div.className = "result";
+  div.textContent = name + "：" + result;
+  div.style.borderLeft = success
+    ? "4px solid #35b98b"
+    : "4px solid #e87979";
+  $("testResults").appendChild(div);
+}
+
+function clearTests() {
+  $("testResults").innerHTML = "";
+}
+
+async function runAllTests() {
+  clearTests();
+  showTest("JavaScript","正常运行",true);
+
+  showTest(
+    "WebSocket",
+    typeof WebSocket !== "undefined" ? "浏览器支持" : "不支持",
+    typeof WebSocket !== "undefined"
+  );
+
+  showTest(
+    "WebRTC",
+    typeof RTCPeerConnection !== "undefined" ? "浏览器支持" : "不支持",
+    typeof RTCPeerConnection !== "undefined"
+  );
+
+  showTest(
+    "WebCodecs",
+    typeof VideoDecoder !== "undefined" ? "支持VideoDecoder API" : "不支持VideoDecoder API",
+    typeof VideoDecoder !== "undefined"
+  );
+
+  showTest(
+    "H.264",
+    "需要进一步检测解码配置",
+    typeof VideoDecoder !== "undefined"
+  );
+
+  showTest(
+    "Web Audio",
+    typeof AudioContext !== "undefined" ||
+    typeof webkitAudioContext !== "undefined"
+      ? "浏览器支持"
+      : "不支持",
+    typeof AudioContext !== "undefined" ||
+    typeof webkitAudioContext !== "undefined"
+  );
+
+  showTest(
+    "全屏",
+    document.fullscreenEnabled ? "支持全屏API" : "不支持或受限",
+    !!document.fullscreenEnabled
+  );
+
+  showTest(
+    "触摸",
+    "最大触点数：" + (navigator.maxTouchPoints || 0),
+    navigator.maxTouchPoints > 0
+  );
+
+  showTest(
+    "网络",
+    navigator.onLine ? "浏览器报告在线" : "浏览器报告离线",
+    navigator.onLine
+  );
+
+  if (typeof VideoDecoder !== "undefined") {
+    try {
+      const config = {
+        codec:"avc1.42E01E",
+        codedWidth:640,
+        codedHeight:480
+      };
+      const support = await VideoDecoder.isConfigSupported(config);
+      showTest(
+        "H.264解码配置",
+        support.supported ? "配置支持" : "配置不支持",
+        !!support.supported
+      );
+    } catch(e) {
+      showTest("H.264解码配置","检测失败："+e.message,false);
+    }
+  }
+}
+
+// WebSocket真实连接测试
+async function testWebSocket() {
+  return new Promise(resolve => {
+    let finished = false;
+    let ws;
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      try { ws && ws.close(); } catch {}
+      resolve("连接超时或服务器不可用");
+    },5000);
+
+    try {
+      ws = new WebSocket("wss://ws.postman-echo.com/raw");
+
+      ws.onopen = () => {
+        ws.send("car-test");
+      };
+
+      ws.onmessage = event => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        ws.close();
+        resolve(event.data === "car-test"
+          ? "连接及数据回传正常"
+          : "连接成功，回传内容不一致");
+      };
+
+      ws.onerror = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        resolve("连接失败");
+      };
+    } catch(e) {
+      clearTimeout(timer);
+      resolve("测试异常：" + e.message);
+    }
+  });
+}
+
+// 触摸检测
+function touchTest() {
+  $("touchResult").textContent =
+    "请触摸屏幕任意位置...";
+  document.addEventListener("pointerdown",function handler(e) {
+    $("touchResult").textContent =
+      "触摸响应正常，坐标：" +
+      Math.round(e.clientX) + "," +
+      Math.round(e.clientY);
+    document.removeEventListener("pointerdown",handler);
+  },{once:true});
+}
+
+// 屏幕检测
+function screenTest() {
+  $("screenInfo").textContent =
+    "分辨率：" + screen.width + " × " + screen.height +
+    " | 窗口：" + innerWidth + " × " + innerHeight +
+    " | 设备像素比：" + devicePixelRatio;
+}
+
+async function fullScreen() {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch(e) {
+    alert("车机浏览器可能限制全屏功能：" + e.message);
+  }
+}
+
+// CarPlay相关浏览器能力
+function carplayCheck() {
+  const results = [
+    "JavaScript：" + (typeof window !== "undefined" ? "支持" : "不支持"),
+    "HTTPS：" + (location.protocol === "https:" ? "当前网页为HTTPS" : "当前不是HTTPS"),
+    "WebSocket：" + (typeof WebSocket !== "undefined" ? "支持API" : "不支持API"),
+    "WebRTC：" + (typeof RTCPeerConnection !== "undefined" ? "支持API" : "不支持API"),
+    "触摸：" + (navigator.maxTouchPoints || 0) + "个最大触点"
+  ];
+
+  $("carplayResult").textContent = results.join(" | ");
+}
+
+$("sites").addEventListener("click",function(e) {
+  const link = e.target.closest("a");
+  if (link) saveHistory(link.href);
+});
+
 </script>
 </body>
 </html>
